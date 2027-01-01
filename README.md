@@ -9,7 +9,7 @@ DeskWX is a small desk screen that shows live readings from your own Tempest wea
 - [Tempest Weather Station](https://shop.tempest.earth/products/tempest), with its hub
 - [ESP32-2432S028R display board](https://www.amazon.com/dp/B0BVFXR313) (2.8 inch touchscreen, ours is from DIYmall)
 - USB cable that carries data, and a USB phone charger
-- Optional: a case made for the ESP32-2432S028R
+- Optional: a 3D printed case. We used [ESP32 - CYD by Los Makes](https://makerworld.com/en/models/890009-esp32-cyd#profileId-846321)
 - Optional: a stand, such as this [Nulaxy folding phone stand](https://www.amazon.com/dp/B07F8S18D5)
 - A 2.4 GHz WiFi network, the same one the Tempest hub is on
 
@@ -76,4 +76,4 @@ py -m esptool -p COM5 write-flash 0 original-backup.bin
 - The hub doesn't repeat a broadcast, so missed readings can make rain read low unless you add a token.
 - For the token, the display checks the Tempest server's certificate only if the installed esp32 package supports it. The weather alert request isn't checked.
 
-Free to use and change under the MIT License. A hobby project by [our8soft](https://our8soft.com), not affiliated with Tempest, WeatherFlow or the National Weather Service.
+Free to use and change under the MIT License. A hobby project by [our8soft](https://our8soft.com), not affiliated with Tempest, WeatherFlow or the National Weather Service. Questions? Email deskwx@our8soft.com.
