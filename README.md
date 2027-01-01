@@ -29,7 +29,7 @@ DeskWX is a small desk screen that shows live readings from your own Tempest wea
    - **Board:** ESP32 Dev Module
    - **Port:** your COM port
    - **Partition Scheme:** Minimal SPIFFS (1.9MB APP with OTA/128KB SPIFFS)
-7. Click **Upload**. The first full reading can take about a minute.
+7. Click **Upload**. The first data can take up to 5 minutes, and a timer on the screen counts while you wait.
 
 If no COM port appears, try another cable, then install the [CH340 driver](https://www.wch-ic.com/downloads/CH341SER_EXE.html).
 

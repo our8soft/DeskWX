@@ -1766,15 +1766,28 @@ void checkWarnings() {
   needDraw = true;
 }
 
+// Shown one at a time while waiting for the first reading. Keep them under 40 characters.
+const char* const FUN_LINES[] = {
+  "Asking the clouds nicely...",
+  "Counting raindrops...",
+  "Chasing down the wind...",
+  "Waking up the barometer...",
+  "Herding a few isobars...",
+  "Good weather takes time...",
+};
+const int FUN_COUNT = sizeof(FUN_LINES) / sizeof(FUN_LINES[0]);
+
 void drawWaiting() {
+  static uint32_t since = 0;                     // when the wait for data began
   char s[64];
   canvas.setTextDatum(textdatum_t::middle_center);
   canvas.setFont(&fonts::FreeSansBold12pt7b);
   canvas.setTextColor((int)TEXT);
-  canvas.drawString("DeskWX", 160, 70);
+  canvas.drawString("DeskWX", 160, WiFi.status() == WL_CONNECTED ? 45 : 70);
   canvas.setFont(&fonts::DejaVu12);
   canvas.setTextColor((int)CYAN);
   if (WiFi.status() != WL_CONNECTED) {
+    since = 0;
     snprintf(s, sizeof(s), "Joining %.32s", WIFI_SSID);
     canvas.drawString(s, 160, 115);
     const char *title, *tip1, *tip2;
@@ -1790,16 +1803,25 @@ void drawWaiting() {
       snprintf(s, sizeof(s), "WiFi code %d", code);
       canvas.drawString(s, 160, 222);
     }
-  } else if (!hubSeen) {
-    canvas.drawString("Listening for the Tempest hub", 160, 115);
-    canvas.setTextColor((int)DIM);
-    canvas.drawString("The hub must be on this same network.", 160, 160);
-    snprintf(s, sizeof(s), "This screen: %s", WiFi.localIP().toString().c_str());
-    canvas.drawString(s, 160, 178);
   } else {
-    canvas.drawString("Hub found", 160, 115);
-    canvas.setTextColor((int)DIM);
-    canvas.drawString("The next reading can take a minute.", 160, 160);
+    if (!since) since = millis() | 1;
+    uint32_t waited = (millis() - since) / 1000;
+    bool slow = waited >= 6 * 60;
+    canvas.drawString(hubSeen ? "Found your Tempest hub" : "Listening for the Tempest hub", 160, 82);
+    canvas.setTextColor(slow ? (int)ORANGE : (int)YELLOW);
+    canvas.drawString(slow ? "This is taking longer than usual." : FUN_LINES[waited / 6 % FUN_COUNT], 160, 112);
+    canvas.setTextColor((int)TEXT);
+    canvas.drawString(slow ? "Check the hub and the station." : "First data can take up to 5 minutes.", 160, 136);
+    canvas.setFont(&fonts::DejaVu24);
+    snprintf(s, sizeof(s), "%lu:%02lu", (unsigned long)(waited / 60), (unsigned long)(waited % 60));
+    canvas.drawString(s, 160, 170);
+    if (!hubSeen) {
+      canvas.setFont(&fonts::DejaVu12);
+      canvas.setTextColor((int)DIM);
+      canvas.drawString("The hub must be on this same network.", 160, 204);
+      snprintf(s, sizeof(s), "This screen: %s", WiFi.localIP().toString().c_str());
+      canvas.drawString(s, 160, 222);
+    }
   }
 }
 
@@ -1926,7 +1948,8 @@ void loop() {
   if (updatesOn) ArduinoOTA.handle();
 
   uint32_t now = millis();
-  if (canvasOk && ((needDraw && now - lastDrawMs > 250) || now - lastDrawMs > 5000)) {
+  uint32_t drawEvery = haveObs ? 5000 : 1000;     // the waiting timer ticks each second
+  if (canvasOk && ((needDraw && now - lastDrawMs > 250) || now - lastDrawMs >= drawEvery)) {
     needDraw = false;
     lastDrawMs = now;
     draw();
